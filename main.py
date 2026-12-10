@@ -17,26 +17,33 @@ ENTRY = (
 )
 
 
-def main():
-    # The gate: /output/entry.txt must be UTF-8 text of 1 to 180
-    # characters, not only white space, and the task asks for a single
-    # sentence of at most 25 words. Check before writing so a bad
-    # entry can never reach the judge.
-    text = ENTRY
+def validate_entry(text):
+    """Check the entry against the competition gate and return (chars, words).
+
+    The gate: /output/entry.txt must be UTF-8 text of 1 to 180 characters,
+    not only white space; the task asks for a single sentence of at most
+    25 words. Raises ValueError on any violation so a bad entry can never
+    reach the judge.
+    """
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
-    size = len(text.encode("utf-8"))
-    if not 1 <= size <= 180:
-        raise ValueError(f"entry is {size} UTF-8 chars, must be 1-180")
-    words = text.split()
-    if len(words) > 25:
-        raise ValueError(f"entry is {len(words)} words, must be at most 25")
+    chars = len(text)
+    if not 1 <= chars <= 180:
+        raise ValueError(f"entry is {chars} chars, must be 1-180")
+    words = len(text.split())
+    if words > 25:
+        raise ValueError(f"entry is {words} words, must be at most 25")
     if text.count(".") != 1 or not text.endswith("."):
         raise ValueError("entry must be exactly one sentence")
+    return chars, words
+
+
+def main():
+    chars, words = validate_entry(ENTRY)
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
+        f.write(ENTRY)
 
 
 if __name__ == "__main__":
